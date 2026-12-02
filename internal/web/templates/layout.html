@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" style="--accent: {{.Settings.accent}}">
+<html lang="en"{{with .Theme}} data-theme="{{.}}"{{end}} style="--accent: {{.Settings.accent}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,14 +24,22 @@
     </span>
     {{end}}
   </nav>
-  <form method="post" action="{{base}}/logout"><button class="link" title="Log out {{.Email}}">{{template "icon" "logout"}}Log out</button></form>
   {{else}}{{if .Public}}
   <nav>
     <a href="{{base}}/" {{if eq $.Nav "home"}}aria-current="page"{{end}}>{{template "icon" "languages"}}Languages</a>
     <a href="{{base}}/activity" {{if eq $.Nav "activity"}}aria-current="page"{{end}}>{{template "icon" "activity"}}Activity</a>
   </nav>
-  {{if ne .Nav "login"}}<a class="login" href="{{base}}/login">Log in</a>{{end}}
   {{end}}{{end}}
+  <div class="top-end">
+    {{/* Shown by app.js, which also writes the cookie the server reads the theme from. */}}
+    <div class="theme" role="group" aria-label="Theme" data-theme-switch="{{base}}" hidden>
+      <button type="button" value="" title="Match system" aria-label="Match system" aria-pressed="{{eq .Theme ""}}">{{template "icon" "system"}}</button>
+      <button type="button" value="light" title="Light" aria-label="Light" aria-pressed="{{eq .Theme "light"}}">{{template "icon" "light"}}</button>
+      <button type="button" value="dark" title="Dark" aria-label="Dark" aria-pressed="{{eq .Theme "dark"}}">{{template "icon" "dark"}}</button>
+    </div>
+    {{if .User}}<form method="post" action="{{base}}/logout"><button class="link" title="Log out {{.User.Email}}">{{template "icon" "logout"}}Log out</button></form>
+    {{else if and .Public (ne .Nav "login")}}<a class="login" href="{{base}}/login">Log in</a>{{end}}
+  </div>
 </header>
 <main>
 {{with .Flash}}<p class="flash" role="status">{{.}}</p>{{end}}

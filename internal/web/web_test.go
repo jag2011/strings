@@ -177,6 +177,35 @@ func TestPagesRender(t *testing.T) {
 	}
 }
 
+// The theme chosen in the header arrives as a cookie; anything else follows
+// the system.
+func TestTheme(t *testing.T) {
+	e := setup(t)
+	for value, want := range map[string]string{"": "", "dark": "dark", "light": "light", `x" onload="`: ""} {
+		req, _ := http.NewRequest("GET", e.srv.URL+"/login", nil)
+		if value != "" {
+			req.Header.Set("Cookie", themeCookie+"="+url.QueryEscape(value))
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(res.Body)
+		res.Body.Close()
+		html, _, _ := strings.Cut(string(body), "<head>")
+		_, got, _ := strings.Cut(html, `data-theme="`)
+		if got, _, _ = strings.Cut(got, `"`); got != want {
+			t.Errorf("cookie %q: data-theme %q, want %q", value, got, want)
+		}
+		if renewed := res.Header.Get("Set-Cookie") != ""; renewed != (want != "") {
+			t.Errorf("cookie %q: Set-Cookie %q", value, res.Header.Get("Set-Cookie"))
+		}
+		if !strings.Contains(string(body), "data-theme-switch") {
+			t.Errorf("cookie %q: no switch", value)
+		}
+	}
+}
+
 func TestLoginRequired(t *testing.T) {
 	e := setup(t)
 	c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

@@ -55,7 +55,9 @@ pool, which avoids `SQLITE_BUSY` under concurrent saves.
 4. **No white flash between pages:** `@view-transition { navigation: auto; }`.
 5. **Flash messages** after redirects via a short-lived cookie.
 6. **One stylesheet**, system fonts, dark mode via `prefers-color-scheme`, the
-   accent color from the settings as a CSS variable.
+   accent color from the settings as a CSS variable. A switch in the header
+   overrides the system setting with light or dark; the choice lives in a
+   cookie, so the server renders `data-theme` on `<html>` and there is no flash.
 7. **The textarea carries `lang` and `dir`**, so the browser spell-checks in the
    target language and right-to-left scripts display correctly.
 

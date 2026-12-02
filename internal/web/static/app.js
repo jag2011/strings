@@ -30,6 +30,23 @@
   localizeTimes(document);
   setInterval(() => localizeTimes(document), 60000);
 
+  // Theme switch in the header: match the system, light or dark. The choice
+  // goes into a cookie, so the server renders the next page in it right away.
+  const theme = document.querySelector("[data-theme-switch]");
+  if (theme) {
+    theme.hidden = false;
+    theme.addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button) return;
+      const root = document.documentElement;
+      if (button.value) root.dataset.theme = button.value;
+      else delete root.dataset.theme;
+      const path = theme.dataset.themeSwitch || "/";
+      document.cookie = `strings_theme=${button.value}; Path=${path}; Max-Age=${button.value ? 31536000 : 0}; SameSite=Lax`;
+      for (const b of theme.querySelectorAll("button")) b.setAttribute("aria-pressed", b === button);
+    });
+  }
+
   const editor = document.querySelector("[data-editor]");
   if (editor) {
     const text = editor.querySelector("textarea");

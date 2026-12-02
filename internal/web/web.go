@@ -315,6 +315,7 @@ type pageCtx struct {
 	Files    []store.File
 	Multi    bool // more than one file: show which file strings belong to
 	Flash    string
+	Theme    string // "light" or "dark" when chosen in the header, else follow the system
 	Nav      string
 	Public   bool // visitors can browse without logging in
 	Data     any
@@ -329,7 +330,7 @@ func (srv *Server) render(w http.ResponseWriter, r *http.Request, status int, na
 	if err != nil {
 		return err
 	}
-	ctx := pageCtx{Title: title, User: u, Settings: set, Files: files, Multi: len(files) > 1, Flash: takeFlash(w, r), Data: data, Nav: name, Public: srv.Public}
+	ctx := pageCtx{Title: title, User: u, Settings: set, Files: files, Multi: len(files) > 1, Flash: takeFlash(w, r), Theme: theme(w, r), Data: data, Nav: name, Public: srv.Public}
 	var buf strings.Builder
 	if err := srv.pages[name].ExecuteTemplate(&buf, "layout.html", ctx); err != nil {
 		return err
@@ -396,6 +397,21 @@ func (srv *Server) renderError(w http.ResponseWriter, r *http.Request, u *store.
 	if rerr := srv.render(w, r, he.status, "error", u, "Error", he.msg); rerr != nil {
 		http.Error(w, he.msg, he.status)
 	}
+}
+
+// themeCookie is written by the switch in the header (app.js).
+const themeCookie = "strings_theme"
+
+// theme returns the viewer's choice of "light" or "dark", or "" to follow the
+// system. It renews the cookie, since browsers may keep cookies set from
+// JavaScript for only a week.
+func theme(w http.ResponseWriter, r *http.Request) string {
+	c, err := r.Cookie(themeCookie)
+	if err != nil || (c.Value != "light" && c.Value != "dark") {
+		return ""
+	}
+	http.SetCookie(w, &http.Cookie{Name: themeCookie, Value: c.Value, Path: "/", MaxAge: 365 * 24 * 3600, SameSite: http.SameSiteLaxMode})
+	return c.Value
 }
 
 const flashCookie = "strings_flash"
